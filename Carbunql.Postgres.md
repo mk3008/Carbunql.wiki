@@ -1,4 +1,3 @@
-# Carbunql.Postgres
 Carbunql.Postgres is a type-safe select query builder.
 
 ## Features
