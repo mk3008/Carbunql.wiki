@@ -2,11 +2,12 @@ Carbunql.Postgres is a type-safe select query builder.
 
 
 ## Demo
+Let's build a simple SQL statement using table joins and Where conditions.
 
 ### Definition 
+
 Declare the table definition class.The class must have a RecordDefinition attribute.
 
-### Buidling
 ```cs
 [RecordDefinition]
 public record struct table_a(int a_id, string text, int value);
@@ -14,6 +15,8 @@ public record struct table_a(int a_id, string text, int value);
 [RecordDefinition]
 public record struct table_b(int a_id, int b_id, string text, int value);
 ```
+
+### Buidling
 
 Build the select query.
 ```cs
