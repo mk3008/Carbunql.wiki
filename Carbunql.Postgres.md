@@ -1,5 +1,46 @@
 Carbunql.Postgres is a type-safe select query builder.
 
+
+## Demo
+Declare the table definition class.The class must have a RecordDefinition attribute.
+
+```cs
+[RecordDefinition]
+public record struct table_a(int a_id, string text, int value);
+
+[RecordDefinition]
+public record struct table_b(int a_id, int b_id, string text, int value);
+```
+
+Build the select query.
+```cs
+// Define an empty select query
+SelectQuery sq = new SelectQuery();
+
+// Specifies the table to select.
+// Note: Make sure the SQL table alias name and variable name are the same
+(FromClause from, table_a a) = sq.FromAs<table_a>().As("a");
+
+// Write the table join expression.
+// Combined expressions can be written in a type-safe manner.
+// Note: Make sure that the join destination table alias name and return value variable name are the same.
+table_b b = sq.LeftJoinAs<table_b>("b").On(() => a.a_id == b.a_id);
+
+// Describe the columns to select.
+// If you want to get all columns, use the SelectAll method
+sq.SelectAll(() => a);
+
+// Use the Select method to select a specific column.
+// You can also give it an alias using the As method.
+sq.Select(() => b.b_id).As("table_b_key");
+
+// A similar description can be made for the Where clause.
+sq.Where(() => a.id == 1);
+
+// Get SQL string
+string sql = sq.ToCommant().CommandText;
+```
+
 ## Features
 - You can write SQL using C# syntax.
 - No DBMS execution environment is required.
