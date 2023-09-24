@@ -2,8 +2,11 @@ Carbunql.Postgres is a type-safe select query builder.
 
 
 ## Demo
+
+### Definition 
 Declare the table definition class.The class must have a RecordDefinition attribute.
 
+### Buidling
 ```cs
 [RecordDefinition]
 public record struct table_a(int a_id, string text, int value);
@@ -19,12 +22,12 @@ SelectQuery sq = new SelectQuery();
 
 // Specifies the table to select.
 // Note: Make sure the SQL table alias name and variable name are the same
-(FromClause from, table_a a) = sq.FromAs<table_a>().As("a");
+(FromClause from, table_a a) = sq.FromAs<table_a>("a");
 
 // Write the table join expression.
 // Combined expressions can be written in a type-safe manner.
 // Note: Make sure that the join destination table alias name and return value variable name are the same.
-table_b b = sq.LeftJoinAs<table_b>("b").On(() => a.a_id == b.a_id);
+table_b b = from.InnerJoinAs<table_b>("b").On(b => a.a_id == b.a_id);
 
 // Describe the columns to select.
 // If you want to get all columns, use the SelectAll method
@@ -35,10 +38,24 @@ sq.SelectAll(() => a);
 sq.Select(() => b.b_id).As("table_b_key");
 
 // A similar description can be made for the Where clause.
-sq.Where(() => a.id == 1);
+sq.Where(() => a.a_id == 1);
 
 // Get SQL string
-string sql = sq.ToCommant().CommandText;
+string sql = sq.ToCommand().CommandText;
+```
+
+### Result
+```sql
+SELECT
+    a.a_id,
+    a.text,
+    a.value,
+    b.b_id AS table_b_key
+FROM
+    table_a AS a
+    INNER JOIN table_b AS b ON a.a_id = b.a_id
+WHERE
+    (a.a_id = 1)
 ```
 
 ## Features
