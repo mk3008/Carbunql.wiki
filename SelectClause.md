@@ -357,3 +357,4 @@ FROM
 
 ### Window clause
 
+It is possible to write, but it is on hold because it is very redundant and the specifications are likely to change.
