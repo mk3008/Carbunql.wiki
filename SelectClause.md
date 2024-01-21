@@ -286,4 +286,74 @@ SELECT
     NOW() AS dt
 ```
 
+### Arguments
+
+Specify the arguments as follows.
+
+```cs
+using System;
+using Carbunql;
+using Carbunql.Building;
+using Carbunql.Values;
+                    
+public class Program
+{
+    public static void Main()
+    {
+        var sq = new SelectQuery();
+        sq.Select(new FunctionValue("concat", new ValueCollection { "'a'", "'b'", "'c'" })).As("txt");
+        Console.WriteLine(sq.ToText());
+    }
+}
+```
+
+```sql
+SELECT
+    CONCAT('a', 'b', 'c') AS txt
+```
+
+### Window function
+
+It can be defined using the OverClause class.
+
+```cs
+using System;
+using Carbunql;
+using Carbunql.Building;
+using Carbunql.Values;
+using Carbunql.Clauses;
+                    
+public class Program
+{
+    public static void Main()
+    {
+        var sq = new SelectQuery();
+        var (f, a) = sq.From("table_a").As("a");
+        sq.Select(new FunctionValue("row_number",
+            () =>
+            {
+                var ov = new OverClause();
+                ov.AddPartition(new ColumnValue(a, "name"));
+                ov.AddOrder(new ColumnValue(a, "a_id").ToSortable());
+                return ov;
+            }
+        )).As("row_num");
+        Console.WriteLine(sq.ToText());
+    }
+}
+```
+
+```sql
+SELECT
+    ROW_NUMBER() OVER(
+        PARTITION BY
+            a.name
+        ORDER BY
+            a.a_id
+    ) AS row_num
+FROM
+    table_a AS a
+```
+
+### Window clause
 
