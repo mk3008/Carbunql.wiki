@@ -477,3 +477,132 @@ FROM
             table_b AS b
     ) AS b ON a.a_id = b.a_id
 ```
+
+## GetColumnNames
+
+You can obtain a list of selected column names using the GetColumnName method. If an alias name is specified for the column, the alias name is retrieved.
+
+```cs
+using System;
+using Carbunql;
+using Carbunql.Building;
+
+public class Program
+{
+    public static void Main()
+    {
+        var tableA = new SelectQuery("select a.a_id, a.value from table_a as a");
+        var tableB = new SelectQuery("select b.a_id, b.value, b.remarks from table_b as b");
+
+        var sq = new SelectQuery();
+        var (f, a) = sq.From(tableA).As("a");
+        var b = f.InnerJoin(tableB).As("b").On(a, "a_id");
+
+        sq.Select(a);
+        sq.Select(b);
+
+        foreach (var x in sq.GetColumnNames()) 
+        {
+            Console.WriteLine(x);
+        }
+    }
+}
+```
+
+```
+a_id
+value
+remarks
+```
+
+
+## GetSelectableItems
+
+If you want to get the selected items rather than just the column name, use GetSelectableItems.
+
+```cs
+using System;
+using Carbunql;
+using Carbunql.Building;
+
+public class Program
+{
+    public static void Main()
+    {
+        var tableA = new SelectQuery("select a.a_id, a.value from table_a as a");
+        var tableB = new SelectQuery("select b.a_id, b.value, b.remarks from table_b as b");
+
+        var sq = new SelectQuery();
+        var (f, a) = sq.From(tableA).As("a");
+        var b = f.InnerJoin(tableB).As("b").On(a, "a_id");
+
+        sq.Select(a);
+        sq.Select(b);
+
+        foreach (var x in sq.GetSelectableItems()) 
+        {
+            Console.WriteLine(x.ToText());
+        }
+    }
+}
+```
+
+```
+a.a_id
+a.value
+b.remarks
+```
+
+### Remove SelectableItem
+
+SelectableItem is stored in SelectClause. You can remove it by specifying the Remove method.
+
+```cs
+using System;
+using System.Linq;
+using Carbunql;
+using Carbunql.Building;
+
+public class Program
+{
+    public static void Main()
+    {
+        var tableA = new SelectQuery("select a.a_id, a.value from table_a as a");
+        var tableB = new SelectQuery("select b.a_id, b.value, b.remarks from table_b as b");
+
+        var sq = new SelectQuery();
+        var (f, a) = sq.From(tableA).As("a");
+        var b = f.InnerJoin(tableB).As("b").On(a, "a_id");
+
+        sq.Select(a);
+        sq.Select(b);
+
+        var item = sq.GetSelectableItems().Where(x => x.Alias == "a_id").First();
+        sq.SelectClause!.Remove(item);
+        
+        Console.WriteLine(sq.ToText());
+    }
+}
+```
+
+```sql
+SELECT
+    a.value,
+    b.remarks
+FROM
+    (
+        SELECT
+            a.a_id,
+            a.value
+        FROM
+            table_a AS a
+    ) AS a
+    INNER JOIN (
+        SELECT
+            b.a_id,
+            b.value,
+            b.remarks
+        FROM
+            table_b AS b
+    ) AS b ON a.a_id = b.a_id
+```
