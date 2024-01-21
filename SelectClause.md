@@ -1,0 +1,150 @@
+Select columns and constants can be set in the Select clause. It is also possible to give it a different name.
+
+# Select
+There are multiple ways to specify the Select clause, but the most frequent pattern is column selection.
+
+In addition to column selection, it supports constants, calculation formulas, and inline queries.
+
+```cs
+using System;
+using Carbunql;
+using Carbunql.Building;
+                    
+public class Program
+{
+    public static void Main()
+    {
+        var sq = new SelectQuery();
+        var (f, a) = sq.From("table_a").As("a");
+        sq.Select(a, "a_id");
+        sq.Select(a, "value").As("val");
+        sq.Select(10).As("val_10");
+        Console.WriteLine(sq.ToText());
+    }
+}
+```
+
+## Column
+
+If you want to select a column, set the From clause and get the SelectableTable in advance.
+
+Then use the Select method to select the table and column names. You can specify an alias name by using the chain method As.
+
+Alias name is optional.
+
+```cs
+using System;
+using Carbunql;
+using Carbunql.Building;
+                    
+public class Program
+{
+    public static void Main()
+    {
+        var sq = new SelectQuery();
+        var (f, a) = sq.From("table_a").As("a");
+        sq.Select(a, "a_id");
+        sq.Select(a, "value").As("val");
+        Console.WriteLine(sq.ToText());
+    }
+}
+```
+
+```sql
+SELECT
+    a.a_id,
+    a.value AS val
+FROM
+    table_a AS a
+```
+
+## Constant
+
+SelectableTable is not used when selecting constants.
+
+Write the value you want to select in the Select method as is, and also specify an alias name using method chaining.
+
+```cs
+using System;
+using Carbunql;
+using Carbunql.Building;
+                    
+public class Program
+{
+    public static void Main()
+    {
+        var sq = new SelectQuery();
+        sq.Select(1).As("v1");
+        Console.WriteLine(sq.ToText());
+    }
+}
+```
+
+```sql
+SELECT
+    1 AS v1
+```
+
+## Parameter
+
+You need to register parameters using the AddParameter method in advance. The return is the parameter name and the type is string. Please note that Carbunql does not manage placeholder identifiers, so you need to specify an identifier that matches the execution environment.
+
+You can then select by passing the parameter name to the Select method.
+
+```cs
+using System;
+using Carbunql;
+using Carbunql.Building;
+                    
+public class Program
+{
+    public static void Main()
+    {
+        var sq = new SelectQuery();
+        var prm = sq.AddParameter(":prm", 1);
+        sq.Select(prm).As("val");
+        Console.WriteLine(sq.ToText());
+    }
+}
+```
+
+```sql
+/*
+  :prm = 1
+*/
+SELECT
+    :prm AS val
+```
+
+## Inline query
+
+Select queries can be used as inline queries by using the ToValue method.
+
+```cs
+using System;
+using Carbunql;
+using Carbunql.Building;
+                    
+public class Program
+{
+    public static void Main()
+    {
+        var x = new SelectQuery("select x.value from table_x"); 
+		
+        var sq = new SelectQuery();
+        sq.Select(x.ToValue()).As("val");
+        Console.WriteLine(sq.ToText());
+    }
+}
+```
+
+```sql
+SELECT
+    (
+        SELECT
+            x.value
+        FROM
+            table_x
+    ) AS val
+```
+
