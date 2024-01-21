@@ -79,6 +79,36 @@ public class Program
 }
 ```
 
+## SelectAll
+
+Use the SelectAll method to select all columns. Please specify the SelectableTable class as the first argument.
+
+```cs
+using System;
+using Carbunql;
+using Carbunql.Building;
+
+public class Program
+{
+    public static void Main()
+    {
+        var sq = new SelectQuery();
+        var (f, a) = sq.From("tabla_a").As("a");
+        sq.SelectAll(a);
+        Console.WriteLine(sq.ToText());
+    }
+}
+```
+
+```sql
+SELECT
+    a.*
+FROM
+    tabla_a AS a
+```
+
+Used without arguments to create a wildcard selection query. This method is not recommended because column information will be missing, making it difficult to reuse the same instance.
+
 ## Constant
 
 SelectableTable is not used when selecting constants.
@@ -358,3 +388,92 @@ FROM
 ### Window clause
 
 It is possible to write, but it is on hold because it is very redundant and the specifications are likely to change.
+
+## Subquery and Select method
+
+SelectableTable holding column information like a subquery
+If you specify this in the Select method, all columns will be selected. At this time, the "*" keyword is not used, and each column is expanded.
+
+```cs
+using System;
+using Carbunql;
+using Carbunql.Building;
+
+public class Program
+{
+    public static void Main()
+    {
+        var x = new SelectQuery("select a.id, a.value from table_a as a");
+		
+        var sq = new SelectQuery();
+		var (f, a) = sq.From(x).As("a");
+        sq.Select(a);
+        Console.WriteLine(sq.ToText());
+    }
+}
+```
+
+```sql
+SELECT
+    a.id,
+    a.value
+FROM
+    (
+        SELECT
+            a.id,
+            a.value
+        FROM
+            table_a AS a
+    ) AS a
+```
+
+### Duplicate column names
+
+When subqueries are joined to tables, duplicate column names may occur. In this case, the one written first takes precedence by default.
+
+```cs
+using System;
+using Carbunql;
+using Carbunql.Building;
+
+public class Program
+{
+    public static void Main()
+    {
+        var tableA = new SelectQuery("select a.a_id, a.value from table_a as a");
+        var tableB = new SelectQuery("select b.a_id, b.value, b.remarks from table_b as b");
+
+        var sq = new SelectQuery();
+        var (f, a) = sq.From(tableA).As("a");
+        var b = f.InnerJoin(tableB).As("b").On(a, "a_id");
+
+        sq.Select(a);
+        sq.Select(b);
+
+        Console.WriteLine(sq.ToText());
+    }
+}
+```
+
+```sql
+SELECT
+    a.a_id,
+    a.value,
+    b.remarks
+FROM
+    (
+        SELECT
+            a.a_id,
+            a.value
+        FROM
+            table_a AS a
+    ) AS a
+    INNER JOIN (
+        SELECT
+            b.a_id,
+            b.value,
+            b.remarks
+        FROM
+            table_b AS b
+    ) AS b ON a.a_id = b.a_id
+```
