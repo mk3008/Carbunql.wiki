@@ -71,3 +71,24 @@ public class Program
 }
 ```
 
+## CTE
+
+CTE can also be specified.
+
+```cs
+using System;
+using Carbunql;
+using Carbunql.Building;
+                    
+public class Program
+{
+    public static void Main()
+    {
+        var sq = new SelectQuery();
+        var x = sq.With("select * from table_x").As("x");
+        var (f, a) = sq.From(x).As("a");
+        sq.SelectAll();
+        Console.WriteLine(sq.ToText());                                
+    }
+}
+```
