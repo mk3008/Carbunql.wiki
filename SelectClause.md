@@ -24,7 +24,7 @@ public class Program
 }
 ```
 
-## Column
+## Column(ColumnValue)
 
 If you want to select a column, set the From clause and get the SelectableTable in advance.
 
@@ -58,6 +58,27 @@ FROM
     table_a AS a
 ```
 
+NOTE: The above description is an abbreviation. To be verbose, you need to use the ColumnValue class.
+
+```cs
+using System;
+using Carbunql;
+using Carbunql.Building;
+using Carbunql.Values;
+                    
+public class Program
+{
+    public static void Main()
+    {
+        var sq = new SelectQuery();
+		var (f, a) = sq.From("tabla_a").As("a");
+        sq.Select(new ColumnValue(a, "a_id")).As("a_id");
+        sq.Select(new ColumnValue(a, "value")).As("val");
+        Console.WriteLine(sq.ToText());
+    }
+}
+```
+
 ## Constant
 
 SelectableTable is not used when selecting constants.
@@ -83,6 +104,25 @@ public class Program
 ```sql
 SELECT
     1 AS v1
+```
+
+NOTE: The above description is an abbreviation. To be verbose, you need to use the LiteralValue class.
+
+```cs
+using System;
+using Carbunql;
+using Carbunql.Building;
+using Carbunql.Values;
+                    
+public class Program
+{
+    public static void Main()
+    {
+        var sq = new SelectQuery();
+        sq.Select(new LiteralValue("1")).As("v1");
+        Console.WriteLine(sq.ToText());
+    }
+}
 ```
 
 ## Parameter
@@ -146,5 +186,39 @@ SELECT
         FROM
             table_x
     ) AS val
+```
+
+## Formula
+
+You can add operators and operands using the AddOperatableValue method of the ValueBase class. Note that added expressions are always added at the end.
+
+```cs
+using System;
+using Carbunql;
+using Carbunql.Building;
+using Carbunql.Values;
+                    
+public class Program
+{
+    public static void Main()
+    {
+        var sq = new SelectQuery();
+        var (f, a) = sq.From("tabla_a").As("a");
+        sq.Select(() => {
+            var v = new LiteralValue("1");
+            v.AddOperatableValue("+", new ColumnValue(f, "value1"));
+            v.AddOperatableValue("-", new ColumnValue(f, "value2"));
+            return v;
+        }).As("val");
+        Console.WriteLine(sq.ToText());
+    }
+}
+```
+
+```sql
+SELECT
+    1 + a.value1 - a.value2 AS val
+FROM
+    tabla_a AS a
 ```
 
