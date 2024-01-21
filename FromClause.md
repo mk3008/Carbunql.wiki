@@ -38,7 +38,7 @@ public class Program
 {
     public static void Main()
     {
-		var x = new SelectQuery("select * from table_x");
+        var x = new SelectQuery("select * from table_x");
 		
         var sq = new SelectQuery();
         var (f, a) = sq.From(x).As("a");
