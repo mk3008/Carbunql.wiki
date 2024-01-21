@@ -48,6 +48,18 @@ public class Program
 }
 ```
 
+```sql
+SELECT
+    *
+FROM
+    (
+        SELECT
+            *
+        FROM
+            table_x
+    ) AS a
+```
+
 ## ValuesQuery
 
 You can also do a ValuesQuery. Since there are no column names in ValuesQuery, we recommend using the ToSelectableTable method to set column aliases.
@@ -71,6 +83,19 @@ public class Program
 }
 ```
 
+```sql
+SELECT
+    *
+FROM
+    (
+        VALUES
+            (1, 2, 3),
+            (4, 5, 6)
+    ) AS a (
+        v1, v2, v3
+    )
+```
+
 ## CTE
 
 CTE can also be specified.
@@ -91,4 +116,18 @@ public class Program
         Console.WriteLine(sq.ToText());                                
     }
 }
+```
+
+```sql
+WITH
+    x AS (
+        SELECT
+            *
+        FROM
+            table_x
+    )
+SELECT
+    *
+FROM
+    x AS a
 ```
