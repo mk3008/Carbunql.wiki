@@ -222,3 +222,40 @@ FROM
     tabla_a AS a
 ```
 
+### Grouping 
+
+If you want to use parentheses, use the ToGroup method.
+
+```cs
+using System;
+using Carbunql;
+using Carbunql.Building;
+using Carbunql.Values;
+                    
+public class Program
+{
+    public static void Main()
+    {
+        var sq = new SelectQuery();
+        var (f, a) = sq.From("tabla_a").As("a");
+        sq.Select(() => {
+            var v1 = new LiteralValue("1");
+            
+            var v2 = new ColumnValue(f, "value1");
+            v2.AddOperatableValue("-", new ColumnValue(f, "value2"));
+            
+            v1.AddOperatableValue("*", v2.ToGroup());
+      
+            return v1;
+        }).As("val");
+        Console.WriteLine(sq.ToText());
+    }
+}
+```
+
+```sql
+SELECT
+    1 * (a.value1 - a.value2) AS val
+FROM
+    tabla_a AS a
+```
