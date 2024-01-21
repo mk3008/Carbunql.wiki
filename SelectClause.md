@@ -259,3 +259,31 @@ SELECT
 FROM
     tabla_a AS a
 ```
+
+## Function
+
+Express it using the FunctionValue class.
+
+```cs
+using System;
+using Carbunql;
+using Carbunql.Building;
+using Carbunql.Values;
+                    
+public class Program
+{
+    public static void Main()
+    {
+        var sq = new SelectQuery();
+        sq.Select(new FunctionValue("now")).As("dt");
+        Console.WriteLine(sq.ToText());
+    }
+}
+```
+
+```sql
+SELECT
+    NOW() AS dt
+```
+
+
