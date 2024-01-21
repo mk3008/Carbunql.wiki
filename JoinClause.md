@@ -54,7 +54,15 @@ public class Program
 }
 ```
 
-## Composite key
+```sql
+SELECT
+    *
+FROM
+    table_a AS a
+    INNER JOIN table_b AS b ON a.a_id = b.a_id
+```
+
+## Same column name(Composite key)
 
 Even if there are multiple columns, if the column names are the same, it is possible to specify the columns as an array.
 
@@ -74,6 +82,14 @@ public class Program
         Console.WriteLine(sq.ToText());                        
     }
 }
+```
+
+```sql
+SELECT
+    *
+FROM
+    table_a AS a
+    INNER JOIN table_b AS b ON a.a_id = b.a_id AND a.a_sub_id = b.a_sub_id
 ```
 
 ## Custom
@@ -103,6 +119,14 @@ public class Program
         Console.WriteLine(sq.ToText());
     }
 }
+```
+
+```sql
+SELECT
+    *
+FROM
+    table_a AS a
+    INNER JOIN table_b AS b ON a.id = b.a_id AND a.sub_id = b.a_sub_id
 ```
 
 
