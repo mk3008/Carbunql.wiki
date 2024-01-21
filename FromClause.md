@@ -29,7 +29,7 @@ public class Program
 
 Specifying SelectQuery in the From clause will refer to a subquery.You can wrap an existing SelectQuery and perform processing such as filtering.
 
-```
+```cs
 using System;
 using Carbunql;
 using Carbunql.Building;
